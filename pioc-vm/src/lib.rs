@@ -307,9 +307,9 @@ impl Machine {
                 self.registers[SYSTEM_CONTROL] |= SYS_HOST_TO_CORE_PENDING;
             }
             COMMAND_OUT => {
-                // A spurious host write to `cmd.out` has no data effect and
-                // only clears the interrupt request. The pending bit is
-                // cleared by the host *reading* `cmd.out`, not by writing it.
+                // A host write to `cmd.out` has no data effect and is the
+                // only way to clear the interrupt request. The pending bit
+                // is cleared by the host *reading* `cmd.out`.
                 self.registers[SYSTEM_CONTROL] &= !SYS_INTERRUPT_REQUEST;
             }
             SYSTEM_CONTROL => {
@@ -341,9 +341,10 @@ impl Machine {
     pub fn host_read(&mut self, address: u8) -> u8 {
         let value = self.registers[address as usize];
         if address as usize == COMMAND_OUT {
-            // Reading `cmd.out` acknowledges the interrupt on silicon.
+            // Reading `cmd.out` clears the pending bit only. The interrupt
+            // request is *not* cleared by a read on silicon; only a host
+            // write to `cmd.out` clears it.
             self.registers[SYSTEM_CONTROL] &= !SYS_CORE_TO_HOST_PENDING;
-            self.registers[SYSTEM_CONTROL] &= !SYS_INTERRUPT_REQUEST;
         }
         self.trace.push(TraceEvent {
             cycle: self.cycles,
@@ -1378,7 +1379,7 @@ mod tests {
     }
 
     #[test]
-    fn reading_command_out_acknowledges_interrupt_and_pending() {
+    fn reading_command_out_clears_pending_but_not_the_interrupt_request() {
         let mut vm = machine(&[Instruction::StoreAccumulator(Register::low(
             COMMAND_OUT as u8,
         ))]);
@@ -1386,9 +1387,17 @@ mod tests {
         vm.step().unwrap();
         vm.registers[SYSTEM_CONTROL] |= SYS_INTERRUPT_REQUEST;
 
+        // Reading `cmd.out` only clears the pending bit; the interrupt
+        // request stays set until the host writes `cmd.out`.
         assert_eq!(vm.host_read(COMMAND_OUT as u8), 0x3c);
-        assert_eq!(vm.registers[SYSTEM_CONTROL] & SYS_INTERRUPT_REQUEST, 0);
+        assert_eq!(
+            vm.registers[SYSTEM_CONTROL] & SYS_INTERRUPT_REQUEST,
+            SYS_INTERRUPT_REQUEST
+        );
         assert_eq!(vm.registers[SYSTEM_CONTROL] & SYS_CORE_TO_HOST_PENDING, 0);
+
+        vm.host_write(COMMAND_OUT as u8, 0);
+        assert_eq!(vm.registers[SYSTEM_CONTROL] & SYS_INTERRUPT_REQUEST, 0);
     }
 
     #[test]
