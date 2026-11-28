@@ -8,5 +8,5 @@ $ pioc assemble rgb1w.pio --canonical -o rgb1w.bin
 $ pioc run rgb1w.bin --host-write 0x1e=0x03
 ```
 
-See the [repository](https://github.com/andelf/pioc) for the ISA notes and the
+See the [repository](https://github.com/ch32-rs/pioc) for the ISA notes and the
 host-side protocol drivers in `pioc-programs`.

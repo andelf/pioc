@@ -1,6 +1,6 @@
 # pioc
 
-[![CI](https://github.com/andelf/pioc/actions/workflows/ci.yml/badge.svg)](https://github.com/andelf/pioc/actions/workflows/ci.yml)
+[![CI](https://github.com/ch32-rs/pioc/actions/workflows/ci.yml/badge.svg)](https://github.com/ch32-rs/pioc/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/pioc.svg)](https://crates.io/crates/pioc)
 [![docs.rs](https://img.shields.io/docsrs/pioc)](https://docs.rs/pioc)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](#requirements)
@@ -309,7 +309,7 @@ shall be dual licensed as above, without any additional terms or conditions.
 ## Sources
 
 - [WCH support thread containing the manual, assembler and examples](https://www.wch.cn/bbs/thread-111140-1.html)
-- [Original `andelf/pioc` repository](https://github.com/andelf/pioc)
+- [Original `andelf/pioc` repository](https://github.com/andelf/pioc) (transferred to [`ch32-rs/pioc`](https://github.com/ch32-rs/pioc))
 
 This project is an independent implementation; WCH product and instruction
 names remain the property of their respective owner.
