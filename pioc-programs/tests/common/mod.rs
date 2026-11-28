@@ -163,8 +163,12 @@ impl CommandPort for VmPort {
         self.operations.push(Operation::Wait);
         for _ in 0..STEP_BUDGET {
             if self.machine.register(0x1c).unwrap_or(0) & 0x80 != 0 {
-                // Reading `cmd.out` acknowledges the interrupt.
-                return Ok(self.machine.host_read(0x1d));
+                // Reading `cmd.out` clears the pending bit only; the
+                // interrupt request is acknowledged by a host write to
+                // `cmd.out`, matching silicon behavior.
+                let value = self.machine.host_read(0x1d);
+                self.machine.host_write(0x1d, 0);
+                return Ok(value);
             }
             match self.machine.state {
                 RunState::Running | RunState::Sleeping | RunState::Waiting { .. } => {}

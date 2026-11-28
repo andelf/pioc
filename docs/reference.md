@@ -176,7 +176,7 @@ events lives in private VM state.
 
 | Bit | Name | Controller | Behavior |
 |---:|---|---|---|
-| 7 | `sys.irq_request` | PIOC | interrupt request; cleared by a host read or false write of `cmd.out` |
+| 7 | `sys.irq_request` | PIOC | interrupt request; cleared only by a host write to `cmd.out` |
 | 6 | `sys.ctrl.core_to_host_pending` | both | set when the core writes `cmd.out`; cleared when the host reads `cmd.out` |
 | 5 | `sys.ctrl.host_to_core_pending` | both | set by a host write to `cmd.in`; cleared by a core read of `cmd.in` |
 | 4 | `sys.ctrl.host_config` | host | application-defined; RGB1W uses it as the parasite-power flag |
@@ -193,10 +193,11 @@ Handshake rules, matching the vendor host code:
 - Core reads `cmd.in`: returns the byte and clears bit 5. Host reads of
   `cmd.in` do **not** clear it.
 - Core writes `cmd.out`: the byte is stored and bit 6 is set.
-- Host reads `cmd.out`: returns the byte and clears bits 6 and 7.
+- Host reads `cmd.out`: returns the byte and clears bit 6. It does **not**
+  clear bit 7 on silicon.
 - Host writes `cmd.out`: data is ignored, only bit 7 is cleared. Vendor host
   code uses this "false write" to acknowledge an interrupt without consuming
-  the byte.
+  the byte; drivers should write `cmd.out` after reading it.
 - The core does not vector interrupts. `reti` is identical to `ret`; the IRQ
   request is only a host-visible flag.
 
