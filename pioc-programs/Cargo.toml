@@ -12,7 +12,7 @@ rust-version.workspace = true
 
 [dev-dependencies]
 pioc-parser.workspace = true
-pioc-proc = { path = "../pioc-proc", version = "0.1.0" }
+pioc-proc = { path = "../pioc-proc", version = "0.1.1" }
 pioc-vm.workspace = true
 
 [lints]
